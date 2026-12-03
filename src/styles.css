@@ -16,17 +16,18 @@
 html,
 body {
   margin: 0;
-  height: 100%;
-  overflow: hidden;
   background: #e6dfd3;
   font-family: 'Hanken Grotesk', system-ui, sans-serif;
-  user-select: none; /* on manipule l'enveloppe à la souris : pas de sélection de texte */
-  -webkit-user-select: none;
+}
+/* tant que l'enveloppe n'est pas ouverte, la page ne défile pas */
+html.locked,
+html.locked body {
+  overflow: hidden;
+  height: 100%;
 }
 
 .page {
   position: relative;
-  height: 100svh;
 }
 
 /* texte pour les lecteurs d'écran seulement */
@@ -53,10 +54,24 @@ body {
   position: relative;
   height: 100svh;
   overflow: hidden;
+  user-select: none; /* on manipule l'enveloppe à la souris : pas de sélection de texte */
+  -webkit-user-select: none;
+}
+.para {
+  position: absolute;
+  inset: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* le calque de l'enveloppe peut dépasser l'écran sans décaler le centrage */
   place-items: center;
   perspective: 1600px;
+}
+
+/* quand le site arrive, le billet remonte pour laisser la place au bouton et au compte à rebours (--lift : Envelope.jsx) */
+.lift {
+  transition: transform 1.6s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.site .lift {
+  transform: translateY(calc(-1 * var(--lift, 0px)));
 }
 
 .float {
@@ -247,6 +262,9 @@ body {
   transition-duration: 1.6s;
   transition-timing-function: cubic-bezier(0.3, 1.25, 0.4, 1);
 }
+.site .ticket {
+  transition-timing-function: cubic-bezier(0.65, 0, 0.25, 1);
+}
 
 .tshadow {
   position: absolute;
@@ -279,11 +297,16 @@ body {
   line-height: 1.1;
   color: var(--wine);
   opacity: 0;
-  transition: opacity 1.1s 0.5s;
+  transition:
+    opacity 1.1s 0.5s,
+    color 1.8s;
   pointer-events: none;
 }
 .live .invite {
   opacity: 1;
+}
+.site .invite {
+  color: #eadfca;
 }
 
 /* papier souple : des tranches emboîtées qui pivotent (voir SoftTicket.jsx) */
@@ -413,6 +436,9 @@ body {
   font-size: calc(2.5 * var(--u));
   opacity: 0.5;
   border-bottom: 1px dotted rgba(60, 25, 2, 0.5);
+}
+.tk-name.is-set {
+  opacity: 1;
 }
 .tk-seal {
   width: calc(7.6 * var(--u));
