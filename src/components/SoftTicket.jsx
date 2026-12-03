@@ -29,24 +29,30 @@ function clipFor(i) {
   return `polygon(${top.concat(bottom).join(',')})`
 }
 
-function Slice({ i, clips }) {
+function Slice({ i, clips, name }) {
   return (
     <div className="sl" data-i={i} style={{ '--i': i }}>
       <div className="sl-face" style={{ clipPath: clips[i] }}>
         <div className="sl-in">
-          <TicketFace />
+          <TicketFace name={name} />
         </div>
       </div>
-      {i < N - 1 && <Slice i={i + 1} clips={clips} />}
+      {i < N - 1 && <Slice i={i + 1} clips={clips} name={name} />}
     </div>
   )
 }
 
-export default function SoftTicket({ spring, level, reduceMotion }) {
+export default function SoftTicket({ spring, level, reduceMotion, name, pulse }) {
   const root = useRef(null)
   const levelRef = useRef(level)
   levelRef.current = level
   const clips = useMemo(() => Array.from({ length: N }, (_, i) => clipFor(i)), [])
+
+  /* quand un nom est gravé, le papier ondule une fois */
+  const kick = useRef(0)
+  useEffect(() => {
+    if (pulse) kick.current = 46
+  }, [pulse])
 
   useEffect(() => {
     const el = root.current
@@ -62,6 +68,10 @@ export default function SoftTicket({ spring, level, reduceMotion }) {
 
       // le billet se courbe quand il sort de l'enveloppe, puis se détend ; il suit aussi la vitesse du pointeur
       const target = (lv === 3 ? 22 : 0) + clamp(-s.vx * 260, -26, 26)
+      if (kick.current) {
+        bendVel += kick.current
+        kick.current = 0
+      }
       bendVel = (bendVel + (target - bend) * 0.06) * 0.86
       bend += bendVel
 
@@ -98,7 +108,7 @@ export default function SoftTicket({ spring, level, reduceMotion }) {
   return (
     // le texte est répété dans chaque tranche : on le cache aux lecteurs d'écran (voir le texte lu dans Envelope.jsx)
     <div className="paper" ref={root} aria-hidden="true">
-      <Slice i={0} clips={clips} />
+      <Slice i={0} clips={clips} name={name} />
     </div>
   )
 }
