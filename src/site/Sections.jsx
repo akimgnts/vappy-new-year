@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { DJS, INFOS, VENUE } from './data.js'
-import { DjPhoto, Todo, TopEnvelope, asset } from './Bits.jsx'
+import { DJS, INFOS, VAP, VENUE } from './data.js'
+import { DjPhoto, InstaLink, Todo, TopEnvelope, asset } from './Bits.jsx'
 import { usePick } from './Lifted.jsx'
 
 function Head({ kicker, title, children }) {
@@ -164,9 +164,7 @@ function MapCard() {
             Plans
           </a>
         </div>
-        <a className="insta" href={`https://www.instagram.com/${VENUE.instagram}/`} target="_blank" rel="noopener noreferrer">
-          @{VENUE.instagram}
-        </a>
+        <InstaLink handle={VENUE.instagram} label="Victoria Club" className="dark" />
       </div>
       <a className="map" href={`https://www.google.com/maps/dir/?api=1&destination=${dest}`} target="_blank" rel="noopener noreferrer" aria-label="Ouvrir l'itinéraire vers le Victoria Club">
         <div className="tiles" ref={tilesRef}>
@@ -266,6 +264,16 @@ export function Footer() {
     <footer className="foot">
       <div className="vic sm" role="img" aria-label="Victoria Club" />
       <p className="small">Une soirée VAP · 31.12.2026</p>
+      <div className="foot-insta">
+        <InstaLink handle={VAP.instagram} label="VAP" />
+        <InstaLink handle={VENUE.instagram} label="Victoria Club" />
+      </div>
+      <nav className="foot-links" aria-label="Pages">
+        <a href="#/contact">Contact</a>
+        <a href="#/conditions-de-vente">Conditions de vente</a>
+        <a href="#/confidentialite">Confidentialité</a>
+        <a href="#/mentions-legales">Mentions légales</a>
+      </nav>
     </footer>
   )
 }

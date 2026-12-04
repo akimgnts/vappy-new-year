@@ -48,4 +48,34 @@ export function DjPhoto({ photo }) {
   )
 }
 
+/* icône Instagram (contour), dans la couleur du texte */
+export function InstaIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4.2" />
+      <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+/* lien Instagram : icône + @compte. Tant que le compte n'est pas connu, on l'affiche « à remplir ». */
+export function InstaLink({ handle, label, className = '' }) {
+  if (!handle)
+    return (
+      <span className={`insta-link ${className}`}>
+        <InstaIcon />
+        <span>
+          {label} · <Todo>compte Instagram à remplir</Todo>
+        </span>
+      </span>
+    )
+  return (
+    <a className={`insta-link ${className}`} href={`https://www.instagram.com/${handle}/`} target="_blank" rel="noopener noreferrer" aria-label={`${label} sur Instagram, @${handle}`}>
+      <InstaIcon />
+      <span>@{handle}</span>
+    </a>
+  )
+}
+
 export { asset }

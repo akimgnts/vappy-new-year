@@ -37,6 +37,9 @@ export async function send(type, data) {
 export const money = (n) => n.toLocaleString('fr-FR') + ' €'
 export const pad = (n) => String(n).padStart(2, '0')
 
+/* l'organisateur : TODO compte Instagram, e-mail de contact */
+export const VAP = { name: 'VAP', instagram: '', email: '' }
+
 /* le club */
 export const VENUE = {
   name: 'Victoria Club & Lounge',
