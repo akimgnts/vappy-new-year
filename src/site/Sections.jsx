@@ -1,394 +1,261 @@
-import { useState } from 'react'
-import { EXTRAS, TICKETS, VIPS, money, pad, send } from './data.js'
-import { sfx } from './sound.js'
-import { Kin } from './Kin.jsx'
+import { useEffect, useRef, useState } from 'react'
+import { DJS, INFOS, VENUE } from './data.js'
+import { DjPhoto, Todo, TopEnvelope, asset } from './Bits.jsx'
+import { usePick } from './Lifted.jsx'
 
-export function Marquee() {
-  const unit = ['The Final Chapter', '31.12.2026', 'Victoria', '[VAPP] New Year']
+function Head({ kicker, title, children }) {
   return (
-    <div className="marquee" aria-hidden="true">
-      <div className="mq-track">
-        {[0, 1, 2, 3].map((k) =>
-          unit.map((t) => (
-            <span className="mq-unit" key={`${k}-${t}`}>
-              <span>{t}</span>
-              <i />
-            </span>
-          )),
-        )}
+    <div className="head rv">
+      <span className="small">{kicker}</span>
+      {title && <h2 className="gt-text">{title}</h2>}
+      {children}
+    </div>
+  )
+}
+
+/* La soirée : la carte glisse à gauche et le texte arrive à côté. */
+export function Soiree() {
+  const [open, setOpen] = useState(false)
+  return (
+    <section className="blk" id="soiree">
+      <Head kicker="La nuit" title="La dernière page de l'année" />
+      <div className={`soiree ${open ? 'open' : ''}`}>
+        <button className="card soiree-card" type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          <span className="k">Le Victoria</span>
+          <span className="h">Jeudi 31 décembre 2026</span>
+          <span className="k">De 22 h à 6 h</span>
+        </button>
+        <div className="soiree-txt" aria-hidden={!open}>
+          <h3 className="gt-text">The Final Chapter</h3>
+          <p>Une nuit de velours rouge pour refermer l'année. Champagne à minuit, lustres allumés jusqu'au matin.</p>
+          <p>
+            <b>Dress code</b> bordeaux, noir et or.
+          </p>
+          <p>
+            <b>Horaires</b> <Todo>à confirmer</Todo>
+          </p>
+        </div>
+      </div>
+      <p className="hint small">Touche la carte</p>
+    </section>
+  )
+}
+
+/* Le line-up : une enveloppe ouverte par DJ, la photo dépasse. Au clic, la photo sort et se retourne. */
+export function LineUp() {
+  const { pick } = usePick()
+  return (
+    <section className="blk" id="lineup">
+      <Head kicker="Line-up" title="Trois noms, une nuit">
+        <p>Les noms et les photos arrivent bientôt.</p>
+      </Head>
+      <div className="floor">
+        {DJS.map((dj, i) => (
+          <div key={dj.id} className="rv" style={{ '--d': `${i * 0.1}s`, marginTop: i === 1 ? 60 : 0 }}>
+            <button
+              type="button"
+              className="obj"
+              style={{ '--r': `${[-6, 3, -2][i]}deg` }}
+              aria-label={`Voir ${dj.name}`}
+              onClick={(e) =>
+                pick(e.currentTarget, {
+                  kind: 'dj',
+                  front: <DjPhoto photo={dj.photo} />,
+                  back: (
+                    <div className="back">
+                      <h3>{dj.name}</h3>
+                      <p>{dj.who || <Todo>Nom et quelques mots sur son style</Todo>}</p>
+                      <p>Passage : {dj.time || <Todo>horaire</Todo>}</p>
+                    </div>
+                  ),
+                })
+              }
+            >
+              <TopEnvelope open>
+                <div className="slot">
+                  <DjPhoto photo={dj.photo} />
+                </div>
+              </TopEnvelope>
+            </button>
+            <div className="lab">
+              <b className="gt-text">{dj.name}</b>
+              <span>{dj.who ? '' : 'Nom à venir'}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/* carrousel : une photo à la fois, même format, toutes les 3,2 s */
+function Carousel() {
+  const photos = VENUE.photos
+  const [cur, setCur] = useState(0)
+  const [cycle, setCycle] = useState(0)
+  useEffect(() => {
+    const id = setTimeout(() => setCur((c) => (c + 1) % photos.length), 3200)
+    return () => clearTimeout(id)
+  }, [cur, cycle, photos.length])
+  const go = (i) => {
+    setCur((i + photos.length) % photos.length)
+    setCycle((c) => c + 1)
+  }
+  return (
+    <div className="carousel rv">
+      <div className="frame">
+        {photos.map((p, i) => (
+          <img key={p} src={asset(`lieu/${p}`)} alt={i === cur ? 'Le Victoria Club' : ''} className={i === cur ? 'on' : ''} />
+        ))}
+      </div>
+      <div className="bars">
+        {photos.map((p, i) => (
+          <button key={p + cycle} type="button" aria-label={`Photo ${i + 1}`} className={i < cur ? 'done' : i === cur ? 'on' : ''} onClick={() => go(i)}>
+            <i />
+          </button>
+        ))}
+      </div>
+      <div className="arrows">
+        <button type="button" aria-label="Photo précédente" onClick={() => go(cur - 1)}>
+          ←
+        </button>
+        <button type="button" aria-label="Photo suivante" onClick={() => go(cur + 1)}>
+          →
+        </button>
       </div>
     </div>
   )
 }
 
-export function Guestlist({ guest, onJoin }) {
-  const submit = (e) => {
-    e.preventDefault()
-    onJoin(Object.fromEntries(new FormData(e.target)))
-  }
+/* la carte du lieu : fond OpenStreetMap enregistré (public/assets/carte), le club au centre exact */
+function MapCard() {
+  const tilesRef = useRef(null)
+  const z = 16
+  const n = 2 ** z
+  const fx = ((VENUE.lon + 180) / 360) * n
+  const latR = (VENUE.lat * Math.PI) / 180
+  const fy = ((1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2) * n
+  const tx = Math.floor(fx)
+  const ty = Math.floor(fy)
+  const px = (fx - tx) * 256
+  const py = (fy - ty) * 256
+  const tiles = []
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -3; dx <= 3; dx++) tiles.push([dx, dy])
+  const dest = `${VENUE.lat},${VENUE.lon}`
   return (
-    <section id="guestlist" className="blk">
-      <div className="wrap narrow">
-        <div className="rv">
-          <p className="label">
-            <i>01</i>Guestlist
-          </p>
-          <h2>Ton nom sur la liste</h2>
-          <p className="how">
-            <b>Comment ça marche.</b> Tu laisses ton nom et un moyen de te joindre. On t'écrit en premier quand les billets ouvrent et quand le
-            line-up est annoncé. L'inscription ne garantit pas l'entrée, elle te donne la priorité sur l'achat des places.
-          </p>
-          {guest ? (
-            <div className="done">
-              <h3>{guest.prenom}, tu es sur la guestlist.</h3>
-              <p>Ton nom est gravé. Tu seras prévenu(e) dès l'ouverture des billets, et tu peux déjà réserver ta place plus bas.</p>
-            </div>
-          ) : (
-            <form onSubmit={submit} autoComplete="on">
-              <div className="two">
-                <div className="f">
-                  <label htmlFor="gp">Prénom</label>
-                  <input id="gp" name="prenom" required />
-                </div>
-                <div className="f">
-                  <label htmlFor="gn">Nom</label>
-                  <input id="gn" name="nom" required />
-                </div>
-              </div>
-              <div className="f">
-                <label htmlFor="gc">WhatsApp ou e-mail</label>
-                <input id="gc" name="contact" required />
-              </div>
-              <div className="f">
-                <label htmlFor="gg">Vous venez à combien ?</label>
-                <select id="gg" name="groupe">
-                  <option>Juste moi</option>
-                  <option>À 2</option>
-                  <option>De 3 à 5</option>
-                  <option>Plus de 5</option>
-                </select>
-              </div>
-              <button className="btn" type="submit">
-                Graver mon ticket
-              </button>
-              <p className="fine">Tes informations servent uniquement à cette soirée.</p>
-            </form>
-          )}
+    <div className="where rv">
+      <div className="where-txt">
+        <span className="small dark">Où nous trouver</span>
+        <h3>{VENUE.name}</h3>
+        <p>
+          {VENUE.street}
+          <br />
+          {VENUE.city}
+        </p>
+        <p className="quiet">{VENUE.hint}</p>
+        <div className="go-links">
+          <a href={`https://www.google.com/maps/dir/?api=1&destination=${dest}`} target="_blank" rel="noopener noreferrer">
+            Itinéraire Google Maps
+          </a>
+          <a href={`https://waze.com/ul?ll=${dest}&navigate=yes`} target="_blank" rel="noopener noreferrer">
+            Waze
+          </a>
+          <a href={`https://maps.apple.com/?daddr=${dest}`} target="_blank" rel="noopener noreferrer">
+            Plans
+          </a>
         </div>
+        <a className="insta" href={`https://www.instagram.com/${VENUE.instagram}/`} target="_blank" rel="noopener noreferrer">
+          @{VENUE.instagram}
+        </a>
       </div>
-    </section>
-  )
-}
-
-export function Soiree() {
-  const facts = [
-    ['Date', 'Jeudi 31 décembre 2026'],
-    ['Lieu', 'Le Victoria, adresse à confirmer'],
-    ['Horaires', 'De 22h00 à 6h00, minuit à 00h00'],
-    ['Dress code', 'Bordeaux, noir et or'],
-  ]
-  return (
-    <section id="soiree" className="blk">
-      <div className="wrap">
-        <p className="label rv">La soirée</p>
-        <Kin text="Les fins qui ressemblent à des débuts" />
-        <Kin
-          as="p"
-          lead
-          text="Alors que l'année se referme, The Final Chapter t'invite dans un monde de mystère et de velours. Dernière page d'un beau livre, remplie de choix audacieux, de magie discrète et de moments inoubliables."
-        />
-        <div className="facts">
-          {facts.map(([k, v], i) => (
-            <div className="rv" key={k} style={{ '--d': `${i * 0.08}s` }}>
-              <span>{k}</span>
-              <b>{v}</b>
-            </div>
+      <a className="map" href={`https://www.google.com/maps/dir/?api=1&destination=${dest}`} target="_blank" rel="noopener noreferrer" aria-label="Ouvrir l'itinéraire vers le Victoria Club">
+        <div className="tiles" ref={tilesRef}>
+          {tiles.map(([dx, dy]) => (
+            <img key={`${dx}${dy}`} alt="" loading="lazy" src={asset(`carte/${tx + dx}-${ty + dy}.png`)} style={{ left: dx * 256 - px, top: dy * 256 - py }} />
           ))}
         </div>
+        <span className="pin">
+          <i />
+        </span>
+        <span className="attr">© les contributeurs d'OpenStreetMap</span>
+      </a>
+    </div>
+  )
+}
+
+export function Lieu() {
+  return (
+    <section className="blk" id="lieu">
+      <div className="head rv">
+        <span className="small">Le lieu</span>
+        <h2 className="sr">Le Victoria Club</h2>
+        <div className="vic" role="img" aria-label="Victoria Club" />
+        <p>Lustres, velours et néons rouges.</p>
       </div>
+      <Carousel />
+      <MapCard />
     </section>
   )
 }
 
-function LineItem({ item, q, onQty, i }) {
-  return (
-    <article className="line-item rv" style={{ '--d': `${i * 0.08}s` }}>
-      <div>
-        <h3>
-          {item.name}
-          {item.tag && <span className="tagline">{item.tag}</span>}
-        </h3>
-        <p>{item.desc}</p>
-        {item.list && (
-          <ul>
-            {item.list.map((l) => (
-              <li key={l}>{l}</li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <div className="side">
-        <div className="price">{item.price} €</div>
-        <div className="qty">
-          <button type="button" aria-label={`Retirer ${item.name}`} onClick={() => onQty(item, -1)}>
-            −
-          </button>
-          <output key={q} className={q ? 'pop' : ''}>
-            {q}
-          </output>
-          <button type="button" aria-label={`Ajouter ${item.name}`} onClick={() => onQty(item, 1)}>
-            +
-          </button>
-        </div>
-      </div>
-    </article>
-  )
+/* Infos pratiques : des cartes qu'on ramasse et qui se retournent seules. */
+const INFO_BACK = {
+  acces: (
+    <>
+      <h3>Accès</h3>
+      <p>
+        {VENUE.street}, {VENUE.city}
+      </p>
+      <p>
+        Transports et parking : <Todo>à remplir</Todo>
+      </p>
+    </>
+  ),
+  entree: (
+    <>
+      <h3>Entrée</h3>
+      <p>18 ans et plus, pièce d'identité obligatoire. Dress code : bordeaux, noir et or.</p>
+      <p>
+        <Todo>Conditions exactes à confirmer</Todo>
+      </p>
+    </>
+  ),
+  rembourse: (
+    <>
+      <h3>Échange et remboursement</h3>
+      <p>
+        <Todo>Conditions à remplir</Todo>
+      </p>
+    </>
+  ),
 }
 
-export function Billets({ cart, onQty }) {
+export function Infos() {
+  const { pick } = usePick()
   return (
-    <section id="billets" className="blk">
-      <div className="wrap">
-        <p className="label hd rv">
-          <span>
-            <i>02</i>Les places
-          </span>
-          <span className="cnt">{pad(TICKETS.length)}</span>
-        </p>
-        <Kin text="Choisis ton chapitre" />
-        <p className="intro rv">Plus tu prends tôt, moins tu paies. Chaque palier a un nombre de places limité : quand il est plein, on passe au suivant.</p>
-        <p className="how rv">
-          <b>Comment ça marche.</b> Choisis ton billet et la quantité, ajoute des extras si tu veux, puis valide ton addition plus bas. Tu reçois
-          ton QR code par e-mail, à présenter à l'entrée avec une pièce d'identité.
-        </p>
-        {TICKETS.map((t, i) => (
-          <LineItem key={t.id} item={t} q={cart[t.id] || 0} onQty={onQty} i={i} />
-        ))}
-      </div>
-    </section>
-  )
-}
-
-export function Extras({ cart, onQty }) {
-  return (
-    <section id="extras" className="blk">
-      <div className="wrap">
-        <p className="label hd rv">
-          <span>
-            <i>03</i>Ventes additionnelles
-          </span>
-          <span className="cnt">{pad(EXTRAS.length)}</span>
-        </p>
-        <Kin text="Pour une nuit plus simple" />
-        <p className="intro rv">Réserve à l'avance pour éviter la file et le bar bondé. Tout ce que tu ajoutes va dans ton addition.</p>
-        <p className="how rv">
-          <b>Comment ça marche.</b> Les extras sont liés à ton billet. Tu les retires à l'entrée en montrant ton QR code, sans repayer sur place.
-        </p>
-        {EXTRAS.map((t, i) => (
-          <LineItem key={t.id} item={t} q={cart[t.id] || 0} onQty={onQty} i={i} />
-        ))}
-      </div>
-    </section>
-  )
-}
-
-export function Addition({ rows, total }) {
-  const [done, setDone] = useState(null)
-  const submit = async (e) => {
-    e.preventDefault()
-    if (!rows.some((r) => TICKETS.some((t) => t.id === r.item.id))) {
-      alert('Ajoute au moins un billet avant de valider.')
-      document.getElementById('billets').scrollIntoView({ behavior: 'smooth' })
-      return
-    }
-    const f = Object.fromEntries(new FormData(e.target))
-    const data = { client: f, lignes: rows.map((r) => ({ id: r.item.id, qte: r.q, prix: r.item.price })), total }
-    await send('commande', data)
-    sfx.chime()
-    setDone(`${f.prenom}, ta commande de ${money(total)} est enregistrée. Ton QR code sera envoyé à ${f.email}.`)
-  }
-  return (
-    <section id="addition" className="blk">
-      <div className="wrap">
-        <p className="label rv">
-          <i>04</i>Ton addition
-        </p>
-        <Kin text="Récapitulatif et paiement" />
-        <p className="intro rv">Vérifie ta commande, puis indique à qui envoyer les billets.</p>
-        <div className="bill rv">
-          <h3>L'addition</h3>
-          <ul>
-            {rows.length ? (
-              rows.map((r) => (
-                <li key={r.item.id}>
-                  <span>
-                    {r.q} × {r.item.name}
-                  </span>
-                  <span>{money(r.q * r.item.price)}</span>
-                </li>
-              ))
-            ) : (
-              <li className="empty">Ton addition est vide pour le moment.</li>
-            )}
-          </ul>
-          <div className="total">
-            <span>Total</span>
-            <span>{money(total)}</span>
-          </div>
-          {done ? (
-            <div className="done">
-              <h3>Merci</h3>
-              <p>{done}</p>
+    <section className="blk short" id="infos">
+      <Head kicker="Infos pratiques" title="Avant de venir" />
+      <div className="faq">
+        {INFOS.map((it, i) => {
+          const front = (
+            <div className="card">
+              <span className="k">{it.k}</span>
+              <span className="h">{it.front}</span>
+              <span className="k">Voir</span>
             </div>
-          ) : (
-            <form onSubmit={submit}>
-              <div className="two">
-                <div className="f">
-                  <label htmlFor="op">Prénom</label>
-                  <input id="op" name="prenom" required />
-                </div>
-                <div className="f">
-                  <label htmlFor="on">Nom</label>
-                  <input id="on" name="nom" required />
-                </div>
-              </div>
-              <div className="f">
-                <label htmlFor="oe">E-mail pour recevoir le QR code</label>
-                <input id="oe" name="email" type="email" required />
-              </div>
-              <div className="f">
-                <label htmlFor="ot">Téléphone</label>
-                <input id="ot" name="tel" type="tel" required />
-              </div>
-              <button className="btn" type="submit">
-                Valider mon addition
-              </button>
-            </form>
-          )}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-export function Vip() {
-  const [choice, setChoice] = useState(VIPS[0].id)
-  const [done, setDone] = useState(null)
-  const submit = async (e) => {
-    e.preventDefault()
-    const data = Object.fromEntries(new FormData(e.target))
-    await send('vip', data)
-    sfx.chime()
-    setDone(`${data.prenom}, on te répond sur WhatsApp sous 24 h pour confirmer ton carré.`)
-  }
-  return (
-    <section id="vip" className="blk">
-      <div className="wrap">
-        <p className="label hd rv">
-          <span>
-            <i>05</i>Carrés VIP
-          </span>
-          <span className="cnt">{pad(VIPS.length)}</span>
-        </p>
-        <Kin text="Ton propre carré" />
-        <p className="intro rv">
-          Un espace réservé pour ton groupe, avec service à la table. Sur demande uniquement : les places sont limitées et chaque carré est validé à
-          la main.
-        </p>
-        <p className="how rv">
-          <b>Comment ça marche.</b> 1. Tu envoies ta demande. 2. On te répond sur WhatsApp sous 24 h pour confirmer la disponibilité. 3. Un acompte
-          de 30 % bloque ton carré, le reste se règle sur place en consommation.
-        </p>
-        <div className="vip-list">
-          {VIPS.map((v, i) => (
-            <article className="line-item rv" key={v.id} style={{ '--d': `${i * 0.08}s` }}>
-              <div>
-                <h3>
-                  {v.name}
-                  <span className="tagline">{v.cap}</span>
-                </h3>
-                <ul>
-                  {v.list.map((l) => (
-                    <li key={l}>{l}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="side">
-                <div>
-                  <div className="price">{money(v.min)}</div>
-                  <p className="sub">conso minimum</p>
-                </div>
-                <a
-                  className="btn line"
-                  href="#vipbox"
-                  onClick={() => {
-                    setChoice(v.id)
-                    sfx.open()
-                  }}
-                >
-                  Demander
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-        <div className="bill rv wide" id="vipbox">
-          <h3>Demande de réservation</h3>
-          <p className="how">
-            <b>Conso minimum :</b> tu t'engages à consommer au moins ce montant (bouteilles, softs…). Ce n'est pas un supplément, tout est déduit de ta
-            note finale.
-          </p>
-          {done ? (
-            <div className="done">
-              <h3>Demande reçue</h3>
-              <p>{done}</p>
-            </div>
-          ) : (
-            <form onSubmit={submit}>
-              <div className="f">
-                <label htmlFor="vc">Carré souhaité</label>
-                <select id="vc" name="carre" value={choice} onChange={(e) => setChoice(e.target.value)} required>
-                  {VIPS.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.name}, {money(v.min)} min.
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="two">
-                <div className="f">
-                  <label htmlFor="vp">Prénom</label>
-                  <input id="vp" name="prenom" required />
-                </div>
-                <div className="f">
-                  <label htmlFor="vn">Nom</label>
-                  <input id="vn" name="nom" required />
-                </div>
-              </div>
-              <div className="two">
-                <div className="f">
-                  <label htmlFor="vt">WhatsApp</label>
-                  <input id="vt" name="whatsapp" type="tel" required />
-                </div>
-                <div className="f">
-                  <label htmlFor="vg">Personnes</label>
-                  <input id="vg" name="personnes" type="number" min="2" max="20" defaultValue="6" required />
-                </div>
-              </div>
-              <div className="f">
-                <label htmlFor="ve">E-mail</label>
-                <input id="ve" name="email" type="email" required />
-              </div>
-              <div className="f">
-                <label htmlFor="vm">Occasion ou demande spéciale</label>
-                <textarea id="vm" name="message" rows="2" />
-              </div>
-              <button className="btn" type="submit">
-                Envoyer ma demande
-              </button>
-            </form>
-          )}
-        </div>
+          )
+          return (
+            <button
+              key={it.id}
+              type="button"
+              className="obj rv"
+              style={{ '--r': `${[-2, 1.5, -1][i]}deg`, '--d': `${i * 0.08}s` }}
+              onClick={(e) => pick(e.currentTarget, { kind: 'card', front, back: <div className="back">{INFO_BACK[it.id]}</div> })}
+            >
+              {front}
+            </button>
+          )
+        })}
       </div>
     </section>
   )
@@ -397,10 +264,8 @@ export function Vip() {
 export function Footer() {
   return (
     <footer className="foot">
-      <p className="script">
-        <span className="foil">The Final Chapter</span>
-      </p>
-      <p>[VAPP] au Victoria, 31.12.2026. 18 ans et plus, pièce d'identité obligatoire. L'abus d'alcool est dangereux pour la santé.</p>
+      <div className="vic sm" role="img" aria-label="Victoria Club" />
+      <p className="small">Une soirée VAP · 31.12.2026</p>
     </footer>
   )
 }

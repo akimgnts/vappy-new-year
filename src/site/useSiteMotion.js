@@ -2,13 +2,13 @@ import { useEffect } from 'react'
 import Lenis from 'lenis'
 import { REDUCED } from './data.js'
 
-/* Défilement fluide, apparitions au scroll, bandeau qui suit la vitesse du scroll.
+/* Défilement fluide, apparitions au scroll, accueil qui s'efface en descendant.
    Tant que l'enveloppe n'est pas ouverte, la page est bloquée. */
 let lenis = null
 
 export function scrollToTarget(target) {
   if (lenis) {
-    lenis.scrollTo(target, { offset: typeof target === 'number' ? 0 : -64, duration: 1.5 })
+    lenis.scrollTo(target, { offset: typeof target === 'number' ? 0 : -40, duration: 1.5 })
   } else if (typeof target === 'number') {
     window.scrollTo({ top: target, behavior: REDUCED ? 'auto' : 'smooth' })
   } else {
@@ -53,40 +53,17 @@ export function useSiteMotion(on) {
         }),
       { threshold: 0.12 },
     )
-    document.querySelectorAll('.rv, .kin').forEach((el) => io.observe(el))
+    document.querySelectorAll('.rv').forEach((el) => io.observe(el))
 
-    /* bandeau et accueil qui s'efface au scroll */
-    const mq = document.querySelector('.mq-track')
+    /* l'accueil s'efface en descendant */
     const para = document.querySelector('.para')
-    let mqW = 0
-    let mqX = 0
-    let mqDir = -1
-    let lastY = window.scrollY
-    const measure = () => {
-      mqW = mq ? mq.scrollWidth / 4 : 0
-    }
-    measure()
-    if (document.fonts) document.fonts.ready.then(measure)
-    window.addEventListener('resize', measure)
-
     let raf
     const frame = (t) => {
       if (lenis) lenis.raf(t)
       const y = window.scrollY
-      const vel = y - lastY
-      lastY = y
-      if (!REDUCED) {
-        if (mq && mqW) {
-          if (Math.abs(vel) > 0.5) mqDir = vel > 0 ? -1 : 1
-          mqX += mqDir * (0.7 + Math.min(Math.abs(vel), 70) * 0.55)
-          if (mqX <= -mqW) mqX += mqW
-          if (mqX > 0) mqX -= mqW
-          mq.style.transform = `translate3d(${mqX.toFixed(1)}px,0,0)`
-        }
-        if (para && y < window.innerHeight * 1.3) {
-          para.style.transform = `translate3d(0,${(y * 0.22).toFixed(1)}px,0)`
-          para.style.opacity = Math.max(0, 1 - y / (window.innerHeight * 0.85)).toFixed(3)
-        }
+      if (!REDUCED && para && y < window.innerHeight * 1.3) {
+        para.style.transform = `translate3d(0,${(y * 0.22).toFixed(1)}px,0)`
+        para.style.opacity = Math.max(0, 1 - y / (window.innerHeight * 0.85)).toFixed(3)
       }
       raf = requestAnimationFrame(frame)
     }
@@ -95,7 +72,6 @@ export function useSiteMotion(on) {
     return () => {
       cancelAnimationFrame(raf)
       document.removeEventListener('click', onClick)
-      window.removeEventListener('resize', measure)
       io.disconnect()
       if (lenis) lenis.destroy()
       lenis = null

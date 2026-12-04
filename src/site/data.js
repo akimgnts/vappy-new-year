@@ -1,4 +1,4 @@
-/* Réglages et contenu du site : billets, extras, carrés VIP. */
+/* Contenu du site. Tout ce qui est marqué TODO est à remplir avec les vraies informations. */
 
 /* Adresse qui reçoit les formulaires (Formspree, Google Apps Script…).
    Vide = les données restent seulement dans ce navigateur. */
@@ -24,16 +24,12 @@ export const store = {
 
 export async function send(type, data) {
   const rec = { type, data, at: new Date().toISOString() }
-  const all = store.get('fc_submissions') || []
+  const all = store.get('vny_submissions') || []
   all.push(rec)
-  store.set('fc_submissions', all)
+  store.set('vny_submissions', all)
   if (CONFIG.endpoint) {
     try {
-      await fetch(CONFIG.endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(rec),
-      })
+      await fetch(CONFIG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec) })
     } catch (e) {}
   }
 }
@@ -41,22 +37,50 @@ export async function send(type, data) {
 export const money = (n) => n.toLocaleString('fr-FR') + ' €'
 export const pad = (n) => String(n).padStart(2, '0')
 
-export const TICKETS = [
-  { id: 'early', name: 'Early Chapter', tag: 'Dernières places', price: 25, desc: 'Le meilleur tarif, pour ceux qui arrivent tôt.', list: ['Entrée de 22h à 23h30', 'Coupe de bienvenue offerte'] },
-  { id: 'std', name: 'Chapter', price: 35, desc: 'Le billet classique pour passer la soirée.', list: ['Entrée avant 1h00', 'Accès à toutes les salles', 'Cotillons de minuit'] },
-  { id: 'last', name: 'Last Chapter', tag: 'Le plus choisi', price: 50, desc: 'Pour entrer sans attendre et commencer fort.', list: ['Fast lane, file prioritaire', 'Entrée à toute heure', 'Coupe de champagne à minuit'] },
+/* le club */
+export const VENUE = {
+  name: 'Victoria Club & Lounge',
+  street: "88 rue de l'Aviateur Guérin",
+  city: '76600 Le Havre',
+  hint: 'Quartier Saint-Nicolas, à deux pas des Docks Vauban.',
+  lat: 49.4882981,
+  lon: 0.1336113,
+  instagram: 'victoriaclublh',
+  photos: ['victoria-10.jpg', 'victoria-11.jpg', 'victoria-07.jpg', 'victoria-05.jpg', 'victoria-12.jpg'],
+}
+
+/* line-up : TODO noms, photos, styles, horaires */
+export const DJS = [
+  { id: 'dj1', name: 'DJ 01', who: null, time: null, photo: null },
+  { id: 'dj2', name: 'DJ 02', who: null, time: null, photo: null },
+  { id: 'dj3', name: 'DJ 03', who: null, time: null, photo: null },
 ]
 
+/* paliers de billets : TODO à définir (prix, quotas, contenu). state : 'sold' | 'open' | 'soon' */
+export const TIERS = [
+  { id: 'early', name: 'Early Chapter', price: 25, state: 'sold' },
+  { id: 'chapter', name: 'Chapter', price: 35, state: 'open', desc: "Entrée jusqu'à 1 h. Accès à toutes les salles. Cotillons de minuit." },
+  { id: 'last', name: 'Last Chapter', price: 50, state: 'soon' },
+]
+
+/* extras proposés un par un après l'ajout au panier : TODO à confirmer */
 export const EXTRAS = [
-  { id: 'fast', name: 'Fast lane', price: 10, desc: 'Coupe la file et entre en moins de 5 minutes. Utile avec un billet Early ou Chapter.' },
-  { id: 'coat', name: 'Vestiaire', price: 5, desc: 'Ton manteau et ton sac gardés toute la nuit, récupérés avec ton QR code.' },
-  { id: 'cup', name: 'Pack 2 coupes de minuit', price: 18, desc: 'Deux coupes servies à ta place à 23h55, sans passer par le bar.' },
-  { id: 'box', name: 'Gold box', price: 12, desc: 'Cotillons, lunettes 2027 et un mot à ouvrir à minuit.' },
-  { id: 'after', name: 'After de 4h à 6h', price: 15, desc: "Reste après la fermeture générale : l'after continue dans la salle du bas." },
+  { id: 'coat', ask: 'Le vestiaire pour ton manteau ?', price: 5 },
+  { id: 'cups', ask: 'Deux coupes servies à minuit, sans passer par le bar ?', price: 18 },
+  { id: 'after', ask: "L'after de 4 h à 6 h ?", price: 15 },
 ]
 
-export const VIPS = [
-  { id: 'bordeaux', name: 'Carré Bordeaux', cap: "Jusqu'à 6 personnes", min: 600, list: ['Table dédiée près de la piste', '1 bouteille de spiritueux incluse', 'Mixers et softs à volonté'] },
-  { id: 'or', name: 'Carré Or', cap: "Jusqu'à 10 personnes", min: 1200, list: ['Table en hauteur avec vue sur le DJ', '2 bouteilles et sparklers à minuit', 'Serveur dédié et entrée VIP'] },
-  { id: 'prestige', name: 'Table Prestige', cap: "Jusqu'à 15 personnes", min: 2500, list: ['Le meilleur emplacement de la salle', '4 bouteilles, champagne à minuit', 'Hôte personnel, coupe-file et after privé'] },
+/* tables VIP (budget VAPPY NEW YEAR 2026) : TODO capacité, acompte, contact */
+export const VIP_TABLES = [
+  { id: 'silver', name: 'Silver', bottles: 2, price: 700 },
+  { id: 'gold', name: 'Gold', bottles: 3, price: 850 },
+  { id: 'platine', name: 'Platine', bottles: 4, price: 1000 },
+]
+export const VIP_BOTTLES = ['Ruinart (champagne)', 'Hennessy', 'Cîroc (vodka)', 'Diplomatico (rhum)', 'Gin', 'Vin blanc', 'Rosé']
+
+/* infos pratiques : le verso de chaque carte */
+export const INFOS = [
+  { id: 'acces', k: 'Accès', front: 'Adresse et transports' },
+  { id: 'entree', k: 'Entrée', front: "18 ans et plus, pièce d'identité" },
+  { id: 'rembourse', k: 'Billets', front: 'Échange et remboursement' },
 ]
