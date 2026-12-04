@@ -1,0 +1,203 @@
+/* Direction artistique Vappy New Year : les couleurs, les matières et les objets du site, réutilisables. */
+:root {
+  /* couleurs */
+  --velours: #3a0509; /* la moquette */
+  --velours-nuit: #240205; /* le fond derrière, les bords sombres */
+  --enveloppe: #7a1420; /* le bordeaux de l'enveloppe et du sceau */
+  --ivoire: #f3ece0; /* les cartes, le bouton */
+  --encre: #2a1508; /* le texte sur l'ivoire et sur l'or */
+  --creme: #efe4d2; /* le texte clair */
+  --or: #d4ae68; /* l'or plein */
+  --or-degrade: linear-gradient(180deg, #f6e1aa 0%, #d9b46c 55%, #b08443 100%); /* les titres, les logos */
+  --or-billet: linear-gradient(160deg, #f1d68e, #dcae54 42%, #ebca7f 68%, #c99b40); /* le billet doré */
+  --beige: #e6dfd3; /* le fond de l'enveloppe, au tout début */
+  --muted: rgba(226, 200, 150, 0.62);
+
+  /* polices */
+  --serif: 'Bodoni Moda', Georgia, serif;
+  --sans: 'Hanken Grotesk', system-ui, sans-serif;
+
+  /* mouvement */
+  --doux: cubic-bezier(0.2, 0.7, 0.2, 1); /* arrivées, apparitions */
+  --ressort: cubic-bezier(0.3, 1.25, 0.4, 1); /* le billet qui se pose */
+  --bascule: cubic-bezier(0.65, 0, 0.25, 1); /* le rabat, les grands déplacements */
+
+  /* matières */
+  --poil: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='p' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='1.8 .9' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .07  0 0 0 0 .09  0 0 0 .22 0'/></filter><rect width='100%25' height='100%25' filter='url(%23p)'/></svg>");
+  --nappe: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='1400'><filter id='b' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.0012 .0018' numOctaves='2' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .58  0 0 0 0 .09  0 0 0 0 .11  0 0 0 .7 -.18'/></filter><rect width='100%25' height='100%25' filter='url(%23b)'/></svg>");
+  --papier: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .1  0 0 0 .35 0'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>");
+}
+
+/* la moquette de velours */
+.velours {
+  background:
+    radial-gradient(110% 70% at 50% 0%, rgba(140, 20, 32, 0.32), transparent 62%),
+    radial-gradient(140% 100% at 50% 125%, rgba(0, 0, 0, 0.5), transparent 60%),
+    var(--nappe),
+    var(--poil),
+    var(--velours);
+  box-shadow: inset 0 0 260px 40px rgba(12, 0, 2, 0.55);
+}
+
+.or-texte {
+  background: var(--or-degrade);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* logos en dorure (masque SVG) */
+.logo-vny,
+.logo-vic {
+  background: var(--or-degrade);
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+.logo-vny {
+  aspect-ratio: 885.78 / 543.85;
+  -webkit-mask-image: url(assets/logos/vappy-new-year.svg);
+  mask-image: url(assets/logos/vappy-new-year.svg);
+}
+.logo-vic {
+  aspect-ratio: 1448.7 / 682.7;
+  -webkit-mask-image: url(assets/logos/victoria-club.svg);
+  mask-image: url(assets/logos/victoria-club.svg);
+}
+
+/* le billet doré (bords dentelés posés par script : data-dents) */
+.billet {
+  position: relative;
+  aspect-ratio: 2.3 / 1;
+  color: var(--encre);
+  background:
+    radial-gradient(ellipse at 16% 18%, rgba(255, 248, 214, 0.6), transparent 46%),
+    var(--or-billet);
+}
+.billet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--papier);
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+.billet .cadre {
+  position: absolute;
+  inset: 5% 3.4%;
+  border: 1px solid rgba(70, 35, 5, 0.4);
+  display: grid;
+  grid-template-columns: 1fr 22%;
+}
+.billet .centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+}
+.billet .logo {
+  width: 46%;
+  aspect-ratio: 885.78 / 543.85;
+  background: var(--encre);
+  -webkit-mask: url(assets/logos/vappy-new-year.svg) center / contain no-repeat;
+  mask: url(assets/logos/vappy-new-year.svg) center / contain no-repeat;
+}
+.billet .ligne {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.6em;
+}
+.billet .talon {
+  border-left: 2px dashed rgba(70, 35, 5, 0.45);
+}
+
+/* le bouton : un talon de billet */
+.talon-btn {
+  display: inline-flex;
+  filter: drop-shadow(0 10px 14px rgba(10, 0, 2, 0.5));
+}
+.talon-btn span {
+  background: var(--ivoire);
+  color: var(--velours);
+}
+.talon-btn .m {
+  font-family: var(--serif);
+  padding: 0.9em 1.5em;
+  border-radius: 3px 0 0 3px;
+}
+.talon-btn .s {
+  font-family: var(--sans);
+  font-size: 0.6em;
+  letter-spacing: 0.25em;
+  padding: 0 1.4em;
+  display: grid;
+  place-items: center;
+  border-left: 2px dashed rgba(58, 5, 9, 0.35);
+  border-radius: 0 3px 3px 0;
+}
+
+/* carte ivoire */
+.carte {
+  position: relative;
+  background: var(--ivoire);
+  color: var(--encre);
+  box-shadow: 0 20px 30px -12px rgba(10, 0, 2, 0.6);
+}
+.carte::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--papier);
+  mix-blend-mode: multiply;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* enveloppe vue de dessus (calques d'origine recadrés sur le corps de l'enveloppe) */
+.env {
+  position: relative;
+  aspect-ratio: 1600 / 1220;
+}
+.env img {
+  position: absolute;
+  left: -14%;
+  top: -114.75%;
+  width: 128%;
+  height: 251.8%;
+  max-width: none;
+}
+.env .rabat-ouvert {
+  transform: scaleY(-1);
+  transform-origin: 50% 45.57%;
+  filter: brightness(0.72);
+}
+.env .poche {
+  z-index: 2;
+}
+.env .rabat {
+  z-index: 3;
+}
+.env .contenu {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  top: -20%;
+  height: 96%;
+  z-index: 1;
+}
+.tampon {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  color: rgba(239, 228, 210, 0.9);
+  border: 2px solid rgba(239, 228, 210, 0.75);
+  padding: 0.4em 0.8em;
+  border-radius: 3px;
+  white-space: nowrap;
+}
