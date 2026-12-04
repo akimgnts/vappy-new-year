@@ -42,7 +42,7 @@ export default function WaxSeal() {
           <circle cx="150" cy="150" r="92" fill="#4a4a4a" />
           <circle cx="150" cy="150" r="80" fill="none" stroke="#7a7a7a" strokeWidth="2" strokeDasharray="2 5" />
           <path d="M150 86 L154.5 100.5 L169 105 L154.5 109.5 L150 124 L145.5 109.5 L131 105 L145.5 100.5 Z" fill="#cfcfcf" />
-          <text x="150" y="184" textAnchor="middle" fontFamily="Cinzel, 'Times New Roman', serif" fontWeight="700" fontSize="50" letterSpacing="3" fill="#d4d4d4">
+          <text x="150" y="184" textAnchor="middle" fontFamily="'Bodoni Moda', 'Times New Roman', serif" fontWeight="700" fontSize="50" letterSpacing="3" fill="#d4d4d4">
             VAP
           </text>
           <rect x="108" y="198" width="84" height="2.4" fill="#c8c8c8" />

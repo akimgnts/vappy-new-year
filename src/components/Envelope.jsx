@@ -2,13 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import SoftTicket from './SoftTicket.jsx'
 import WaxSeal from './WaxSeal.jsx'
 import { usePointerSpring } from '../usePointerSpring.js'
+import { asset } from '../site/Bits.jsx'
 
-const asset = (name) => `${import.meta.env.BASE_URL}assets/${name}`
 const reduceMotion =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /* étapes : 0 fermée, 1 le rabat s'ouvre, 2 le rabat passe derrière, 3 le billet monte, 4 l'enveloppe tombe,
-   5 le billet est posé, 6 le site arrive (fond bordeaux, billet en haut de l'accueil) */
+   5 le billet est posé, 6 le site arrive (moquette de velours, billet en haut de l'accueil) */
 const STEPS = [
   [2, 520],
   [3, 1080],
@@ -16,10 +16,10 @@ const STEPS = [
   [5, 3330],
   [6, 5400],
 ]
-const NAV_H = 64 // hauteur du menu
+const NAV_H = 112 // place du logo en haut de l'écran
 const GAP = 30 // espace entre le billet et le bouton
 
-export default function Envelope({ onSite, name, pulse, children }) {
+export default function Envelope({ onSite, children }) {
   const spring = usePointerSpring()
   const [level, setLevel] = useState(0)
   const levelRef = useRef(0)
@@ -148,11 +148,15 @@ export default function Envelope({ onSite, name, pulse, children }) {
 
               <div className="ticket" ref={ticketRef} inert={level < 5 ? '' : undefined}>
                 <div className="tshadow" />
-                <SoftTicket spring={spring} level={level} reduceMotion={reduceMotion} name={name} pulse={pulse} />
-                <p className="sr">
-                  Golden Ticket VAPP New Year, The Final Chapter, 31 décembre 2026. {name ? `Au nom de ${name}.` : 'Ton nom sera gravé ici.'}
+                <SoftTicket spring={spring} level={level} reduceMotion={reduceMotion} />
+                <p className="sr">Billet Vappy New Year, The Final Chapter, 31 décembre 2026.</p>
+                {/* la phrase passe du bordeaux (sur le beige) au doré (sur la moquette) */}
+                <p className="invite">
+                  <span className="iv-w">Le Victoria accueille le</span>
+                  <span className="iv-g gt-text" aria-hidden="true">
+                    Le Victoria accueille le
+                  </span>
                 </p>
-                <p className="invite">Le Victoria accueille le</p>
               </div>
 
               <div className="fall z-poche">
