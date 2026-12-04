@@ -2,8 +2,9 @@
 
 Un fond beige texturé, une enveloppe bordeaux centrée. Au clic sur le sceau, elle s'ouvre, le billet doré en sort,
 puis l'enveloppe tombe et le billet se pose au centre, sous « Le Victoria accueille le ».
-Deux secondes plus tard, le fond passe au bordeaux, le billet remonte et le site arrive : menu, bouton guestlist,
-compte à rebours, puis la soirée, les billets, les extras, l'addition et les carrés VIP.
+Deux secondes plus tard, une moquette de velours rouge remplace le beige, le billet remonte et le site arrive :
+la soirée, le line-up (enveloppes à ouvrir), le lieu (photos et carte), les billets, les tables VIP et les infos pratiques.
+Les objets posés sur la moquette se ramassent et se retournent d'un clic.
 
 ## Lancer le projet
 
@@ -27,12 +28,13 @@ npm run preview  # teste le contenu de dist/ en local
 | Les couleurs, le fond beige, la taille de l'enveloppe | `src/styles.css` |
 | Les images de l'enveloppe | `public/assets/` |
 | Le délai avant l'arrivée du site | `src/components/Envelope.jsx` (dernière ligne de `STEPS`) |
-| Les billets, extras, carrés VIP, la date du compte à rebours, l'adresse qui reçoit les formulaires | `src/site/data.js` |
-| Les textes des sections | `src/site/Sections.jsx` |
-| Ce qu'il y a sous le billet (bouton, compte à rebours) | `src/site/HeroAfter.jsx` |
-| Le menu, la barre panier, le bouton son | `src/site/Chrome.jsx` |
-| Les couleurs et la mise en page du site bordeaux | `src/site.css` |
-| Le logo Happy New Year | `public/assets/logo-happy-new-year.svg` (fichier autonome) et `src/components/logoPaths.js` (mêmes tracés, affichés sur le billet) |
+| Le club, les DJ, les paliers de billets, les extras, les tables VIP, la date du compte à rebours, l'adresse qui reçoit les formulaires | `src/site/data.js` (les TODO sont à remplir) |
+| La soirée, le line-up, le lieu (carrousel et carte), les infos pratiques | `src/site/Sections.jsx` |
+| Les billets, le panier et les extras proposés un par un | `src/site/Billets.jsx` |
+| Le formulaire de réservation VIP | `src/site/Vip.jsx` |
+| Un objet qu'on ramasse et qu'on retourne | `src/site/Lifted.jsx` |
+| La moquette, les couleurs et la mise en page du site | `src/site.css` |
+| Les photos du lieu, le fond de carte | `public/assets/lieu/`, `public/assets/carte/` (tuiles OpenStreetMap enregistrées, mention obligatoire) |
 
 ## Comment le papier est souple
 
