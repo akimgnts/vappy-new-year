@@ -19,10 +19,11 @@ const STEPS = [
 const NAV_H = 112 // place du logo en haut de l'écran
 const GAP = 30 // espace entre le billet et le bouton
 
-export default function Envelope({ onSite, children }) {
+/* startOpen : l'enveloppe a déjà été ouverte pendant cette visite, on arrive directement sur la moquette */
+export default function Envelope({ onSite, startOpen = false, children }) {
   const spring = usePointerSpring()
-  const [level, setLevel] = useState(0)
-  const levelRef = useRef(0)
+  const [level, setLevel] = useState(startOpen ? 6 : 0)
+  const levelRef = useRef(startOpen ? 6 : 0)
   const timers = useRef([])
   const heroRef = useRef(null)
   const envRef = useRef(null)
